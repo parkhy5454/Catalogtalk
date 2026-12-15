@@ -719,16 +719,6 @@ export default function MyBookPage() {
             >
               <span className="sheet-icon" aria-hidden="true">✉️</span>이메일로 보내기
             </button>
-            <button
-              type="button"
-              className="sheet-action"
-              onClick={async () => {
-                await handleCopy(shareTarget.slug)
-                setShareOpenId(null)
-              }}
-            >
-              <span className="sheet-icon" aria-hidden="true">🔗</span>링크 복사
-            </button>
             <button type="button" className="sheet-action sheet-cancel" onClick={() => setShareOpenId(null)}>
               닫기
             </button>
