@@ -276,6 +276,8 @@ export default function ChatListPage() {
                       padding: '12px 0',
                       background: '#fff',
                       position: 'relative',
+                      // Above the action strip, which sits behind the row until it is swiped open.
+                      zIndex: 1,
                       transform: `translateX(${faceOffset(t.thread_id)}px)`,
                       transition: drag?.id === t.thread_id ? 'none' : 'transform 0.2s ease',
                     }}
