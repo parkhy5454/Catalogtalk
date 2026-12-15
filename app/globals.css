@@ -338,6 +338,11 @@ button {
 .cost-box h2 { font-size: 15px; color: #fff; margin-bottom: 10px; }
 
 /* ---------- Auth ---------- */
+/* Auth pages: paint the whole page yellow, so the area below the card is not white on phones. */
+html:has(.auth-wrap),
+body:has(.auth-wrap) {
+  background: var(--yellow);
+}
 .auth-wrap {
   min-height: 100vh;
   min-height: 100dvh;
