@@ -145,6 +145,9 @@ export async function createFlipbook(
   const pdfUrl = PRIVATE_PREFIX + originalPath
   const thumbUrl = await uploadThumb(supabase, slug, thumbJpg)
 
+  // Storage used by this catalog (original + page images + thumbnail), checked by the plan limit trigger.
+  const storageBytes = opts.file.size + thumbJpg.size + pages.reduce((sum, p) => sum + p.blob.size, 0)
+
   const { data: fb, error } = await supabase
     .from('flipbooks')
     .insert({
@@ -155,10 +158,17 @@ export async function createFlipbook(
       thumb_url: thumbUrl,
       page_count: numPages,
       folder_id: opts.folderId ?? null,
+      storage_bytes: storageBytes,
     })
     .select('id, title, slug, pdf_url, thumb_url, page_count, views, created_at, folder_id, is_public')
     .single()
-  if (error) throw error
+  if (error) {
+    // Plan limit (or any insert failure): remove the files already uploaded so nothing is orphaned.
+    const orphans = [originalPath, ...uploaded.map((u) => u.url.replace(PRIVATE_PREFIX, ''))]
+    await supabase.storage.from(PRIVATE_BUCKET).remove(orphans).catch(() => undefined)
+    await supabase.storage.from(PUBLIC_BUCKET).remove([`${slug}/thumb.jpg`]).catch(() => undefined)
+    throw error
+  }
 
   try {
     await insertPages(supabase, fb.id, uploaded)
