@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { SITE_NAME } from '@/lib/site'
 import InstallBanner from './install-banner'
+import NotificationBell from './notification-bell'
 
 // App shell for every signed-in page: dark app header on top, five-slot bottom tab bar
 // with the upload button in the centre. Route protection is in middleware.ts.
@@ -51,6 +52,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <span className="brand-name" style={{ color: '#fff' }}>{SITE_NAME}</span>
         </Link>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <NotificationBell />
           <Link href="/dashboard/referral" className="btn app-header-btn">🎁 친구 추천</Link>
           <button type="button" onClick={handleLogout} className="btn app-header-btn">
             로그아웃
