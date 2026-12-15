@@ -97,7 +97,6 @@ export default function AddressBookPage() {
 
   return (
     <main className="container section">
-      <Link href="/dashboard/pipeline" className="btn btn-ghost" style={{ marginBottom: 12 }}>← 고객 파이프라인</Link>
       <h1 className="panel-title">주소록 가져오기</h1>
       <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
         비즈카드 프로 등에서 내보낸 CSV 파일을 올리면 주소록에 추가돼요. 같은 이메일은 한 명으로 합쳐져요.
