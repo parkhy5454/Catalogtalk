@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { scrollIntoViewOnFocus } from '@/lib/ui'
 import { formatPhone } from '@/lib/phone'
+import PlanCard from '@/components/plan-card'
 
 type Msg = { ok: boolean; text: string } | null
 
@@ -105,6 +106,10 @@ export default function ProfilePage() {
             <div className="info-value" style={{ fontWeight: 500 }}>
               {createdAt ? new Date(createdAt).toLocaleDateString('ko-KR') : '-'}
             </div>
+          </div>
+
+          <div style={{ marginTop: 16 }}>
+            <PlanCard />
           </div>
 
           <form onSubmit={saveInfo} className="form-stack" style={{ marginTop: 20 }}>
