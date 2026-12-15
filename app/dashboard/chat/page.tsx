@@ -56,9 +56,10 @@ const iconBtn: React.CSSProperties = {
   color: 'inherit',
 }
 
+// Use the first letter of the real name: skip a leading "(주)"-style prefix.
 function initial(name: string) {
-  const c = name.trim().charAt(0)
-  return c || '?'
+  const core = name.trim().replace(/^\([^)]*\)\s*/, '').replace(/^\[[^\]]*\]\s*/, '') || name.trim()
+  return core.charAt(0) || '?'
 }
 
 export default function ChatListPage() {
