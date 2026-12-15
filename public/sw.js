@@ -1,4 +1,4 @@
-// CatalogTalk offline support for the viewer only.
+// CatalogTalk offline support for the viewer, and chat push notifications.
 // - Viewer pages (/b/<slug>): network first, last copy kept for offline.
 // - Built JS/CSS (/_next/static): cache first (file names are content hashes).
 // - Page images from storage: cache first.
@@ -63,3 +63,53 @@ async function cacheFirst(req, cacheName, keyReq = req) {
   if (res.ok || res.type === 'opaque') cache.put(keyReq, res.clone())
   return res
 }
+
+// Chat push: show a notification unless the user is already looking at that chat.
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { body: event.data ? event.data.text() : '' }
+  }
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const looking = wins.some((w) => {
+        try {
+          return w.focused && data.url && new URL(w.url).pathname === data.url
+        } catch {
+          return false
+        }
+      })
+      if (looking) return
+      await self.registration.showNotification(data.title || '카탈로그톡', {
+        body: data.body || '',
+        tag: data.tag,
+        renotify: true,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        vibrate: [200, 100, 200],
+        data: { url: data.url || '/dashboard/chat' },
+      })
+    })()
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = (event.notification.data && event.notification.data.url) || '/dashboard/chat'
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin) {
+          await w.focus()
+          if ('navigate' in w) await w.navigate(url)
+          return
+        }
+      }
+      await self.clients.openWindow(url)
+    })()
+  )
+})

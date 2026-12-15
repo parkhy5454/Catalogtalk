@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import PushToggle from './push-toggle'
 
 type Thread = {
   thread_id: string
@@ -232,6 +233,7 @@ export default function ChatListPage() {
               <span>{readReceipts ? '👀 읽음 표시: 켜짐' : '👀 읽음 표시: 꺼짐'}</span>
               <span aria-hidden="true">›</span>
             </button>
+            <PushToggle />
             <Link href="/dashboard/chat/blocked" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'inherit', textDecoration: 'none' }}>
               <span>🚫 차단한 회원 관리</span>
               <span aria-hidden="true">›</span>
