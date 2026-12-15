@@ -134,7 +134,9 @@ export default function NotificationBell() {
           role="dialog"
           aria-label="알림 목록"
           style={{
-            position: 'absolute', right: 0, top: 46, zIndex: 50, width: 300, maxWidth: '86vw',
+            // Fixed to the screen's right edge: the bell sits left of the logout button, so an
+            // absolute panel aligned to the bell would run off the left side of the phone.
+            position: 'fixed', right: 12, top: 'calc(env(safe-area-inset-top, 0px) + 64px)', zIndex: 50, width: 300, maxWidth: 'calc(100vw - 24px)',
             maxHeight: 380, overflowY: 'auto', background: '#fff', color: '#111', borderRadius: 14,
             boxShadow: '0 10px 30px rgba(0,0,0,0.18)',
           }}
