@@ -659,7 +659,21 @@ export default function ChatThreadPage() {
                       ) : (
                         <span aria-hidden="true">📄</span>
                       )}
-                      <span className="truncate" style={{ fontWeight: 600, minWidth: 0, flex: 1 }}>{m.catalog_title || '카탈로그'}</span>
+                      {/* Title wraps onto up to three lines instead of being cut to one. */}
+                      <span
+                        style={{
+                          fontWeight: 600,
+                          minWidth: 0,
+                          flex: 1,
+                          overflowWrap: 'anywhere',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 3,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {m.catalog_title || '카탈로그'}
+                      </span>
                     </a>
                   )}
                   {m.file_path && (
