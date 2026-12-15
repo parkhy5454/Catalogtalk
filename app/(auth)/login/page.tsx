@@ -137,9 +137,7 @@ export default function LoginPage() {
           <Link href="/forgot" style={{ color: 'inherit', textDecoration: 'underline' }}>비밀번호를 잊으셨나요?</Link>
         </div>
 
-        <button type="button" onClick={handleGoogle} disabled={loading} className="btn btn-block" style={{ marginTop: 8, background: '#fff', color: '#111', border: '1px solid #ddd' }}>
-          G 구글로 계속하기
-        </button>
+        {/* 구글 로그인: 설정 후 다시 켜기 */}
 
         <button
           type="button"

@@ -91,21 +91,7 @@ export default function SignupPage() {
 
         {!info && (
           <>
-          <button
-            type="button"
-            className="btn btn-block"
-            style={{ background: '#fff', color: '#111', border: '1px solid #ddd', marginBottom: 12 }}
-            onClick={async () => {
-              setError('')
-              const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
-              })
-              if (oauthErr) setError('구글 가입을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.')
-            }}
-          >
-            G 구글로 가입하기
-          </button>
+          {/* 구글 가입: 설정 후 다시 켜기 */}
           <form onSubmit={handleSignup} className="form-stack" style={{ marginTop: error || ref ? 16 : 0 }}>
             <label className="field">
               <span className="sr-only">이름</span>
