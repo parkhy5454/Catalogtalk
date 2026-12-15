@@ -8,7 +8,7 @@ import { mapRows, parseCsv, type AddressRow } from '@/lib/address/csv'
 const MAX_BYTES = 5 * 1024 * 1024
 const BATCH = 200
 
-type Saved = { name: string; company: string | null; email: string | null; phone: string | null }
+type Saved = { name: string; company: string | null; department: string | null; title: string | null; email: string | null; phone: string | null; extra: Record<string, string> | null }
 
 export default function AddressBookPage() {
   const supabase = createClient()
@@ -23,7 +23,7 @@ export default function AddressBookPage() {
   const load = async (uid: string) => {
     const { data, count } = await supabase
       .from('address_book')
-      .select('name, company, email, phone', { count: 'exact' })
+      .select('name, company, department, title, email, phone, extra', { count: 'exact' })
       .eq('owner_id', uid)
       .order('created_at', { ascending: false })
       .limit(100)
@@ -73,10 +73,35 @@ export default function AddressBookPage() {
         source: 'import',
         updated_at: new Date().toISOString(),
       })
+      // Existing contacts: keep old values where the file leaves a blank, and merge extra columns.
+      const existing = new Map<string, Saved>()
+      const emails = withEmail.map((r) => r.email as string)
+      for (let i = 0; i < emails.length; i += BATCH) {
+        const { data: found, error: findErr } = await supabase
+          .from('address_book')
+          .select('name, company, department, title, email, phone, extra')
+          .eq('owner_id', userId)
+          .in('email', emails.slice(i, i + BATCH))
+        if (findErr) throw findErr
+        for (const f of (found as Saved[]) ?? []) if (f.email) existing.set(f.email, f)
+      }
+      const mergeRow = (r: AddressRow) => {
+        const old = r.email ? existing.get(r.email) : undefined
+        if (!old) return toRow(r)
+        return {
+          ...toRow(r),
+          name: r.name || old.name,
+          company: r.company ?? old.company,
+          department: r.department ?? old.department,
+          title: r.title ?? old.title,
+          phone: r.phone ?? old.phone,
+          extra: { ...(old.extra ?? {}), ...r.extra },
+        }
+      }
       for (let i = 0; i < withEmail.length; i += BATCH) {
         const { error: err } = await supabase
           .from('address_book')
-          .upsert(withEmail.slice(i, i + BATCH).map(toRow), { onConflict: 'owner_id,email' })
+          .upsert(withEmail.slice(i, i + BATCH).map(mergeRow), { onConflict: 'owner_id,email' })
         if (err) throw err
       }
       for (let i = 0; i < withoutEmail.length; i += BATCH) {
@@ -133,11 +158,31 @@ export default function AddressBookPage() {
       ) : (
         <ul style={{ listStyle: 'none', padding: 0, margin: '10px 0 0', display: 'grid', gap: 8 }}>
           {list.map((c, i) => (
-            <li key={`${c.email ?? c.name}-${i}`} className="info-box" style={{ display: 'grid', gap: 2 }}>
-              <span style={{ fontWeight: 600 }}>{c.name}{c.company ? ` · ${c.company}` : ''}</span>
-              <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-                {c.email ?? '이메일 없음'}{c.phone ? ` · ${c.phone}` : ''}
+            <li key={`${c.email ?? c.name}-${i}`} className="info-box" style={{ display: 'grid', gap: 4 }}>
+              <span style={{ fontWeight: 600 }}>
+                {c.name}{c.company ? ` · ${c.company}` : ''}{c.title ? ` · ${c.title}` : ''}
               </span>
+              <span style={{ fontSize: 13, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                {c.email ? (
+                  <a href={`mailto:${c.email}`} style={{ color: '#1a56db' }}>✉️ {c.email}</a>
+                ) : (
+                  <span style={{ color: 'var(--muted)' }}>이메일 없음</span>
+                )}
+                {c.phone && (
+                  <a href={`sms:${c.phone.replace(/[^0-9+]/g, '')}`} style={{ color: '#1a56db' }}>💬 {c.phone}</a>
+                )}
+              </span>
+              {(c.department || (c.extra && Object.keys(c.extra).length > 0)) && (
+                <details style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <summary style={{ cursor: 'pointer' }}>자세히 보기</summary>
+                  <div style={{ display: 'grid', gap: 2, marginTop: 4 }}>
+                    {c.department && <span>부서: {c.department}</span>}
+                    {Object.entries(c.extra ?? {}).map(([k, v]) => (
+                      <span key={k}>{k}: {v}</span>
+                    ))}
+                  </div>
+                </details>
+              )}
             </li>
           ))}
         </ul>
