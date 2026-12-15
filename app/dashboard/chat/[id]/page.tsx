@@ -648,6 +648,10 @@ export default function ChatThreadPage() {
                         background: '#fff',
                         borderRadius: 14,
                         boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
+                        // Keep the card inside the chat column; a long title is cut with an ellipsis.
+                        maxWidth: 260,
+                        minWidth: 0,
+                        boxSizing: 'border-box',
                       }}
                     >
                       {m.catalog_thumb ? (
@@ -655,7 +659,7 @@ export default function ChatThreadPage() {
                       ) : (
                         <span aria-hidden="true">📄</span>
                       )}
-                      <span className="truncate" style={{ fontWeight: 600 }}>{m.catalog_title || '카탈로그'}</span>
+                      <span className="truncate" style={{ fontWeight: 600, minWidth: 0, flex: 1 }}>{m.catalog_title || '카탈로그'}</span>
                     </a>
                   )}
                   {m.file_path && (
