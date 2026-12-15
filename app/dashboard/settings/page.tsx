@@ -158,10 +158,6 @@ export default function SettingsPage() {
             <span>📋 고객 파이프라인</span>
             <span aria-hidden="true">›</span>
           </Link>
-          <Link className="menu-item" href="/dashboard/address-book">
-            <span>📇 주소록 가져오기</span>
-            <span aria-hidden="true">›</span>
-          </Link>
           <Link className="menu-item" href="/dashboard/team">
             <span>👥 팀</span>
             <span aria-hidden="true">›</span>
