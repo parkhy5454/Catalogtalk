@@ -67,6 +67,7 @@ export default function MyBookPage() {
   const [status, setStatus] = useState('')
   const [progress, setProgress] = useState(0)
   const [message, setMessage] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
   const [convertingId, setConvertingId] = useState<string | null>(null)
   const [shareOpenId, setShareOpenId] = useState<string | null>(null)
   const [emailShareId, setEmailShareId] = useState<string | null>(null)
@@ -364,7 +365,7 @@ export default function MyBookPage() {
 
   const handleCopy = async (slug: string) => {
     const ok = await copyText(`${origin}/b/${slug}?src=link`)
-    setMessage(ok ? { kind: 'success', text: '✅ 링크를 복사했어요' } : { kind: 'error', text: '복사하지 못했어요. 링크를 길게 눌러 직접 복사해 주세요.' })
+    setToast(ok ? '링크를 복사했어요' : '복사하지 못했어요. 다시 시도해 주세요')
   }
 
   const handleNativeShare = async (fb: FlipbookRow) => {
@@ -430,6 +431,12 @@ export default function MyBookPage() {
   const selectedFolderName = folders.find((f) => f.id === folderFilter)?.name ?? ''
 
   const totalViews = flipbooks.reduce((s, f) => s + (f.views || 0), 0)
+
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 2200)
+    return () => clearTimeout(t)
+  }, [toast])
   return (
     <main className="container section">
       <h1 className="panel-title" style={{ margin: '4px 4px 14px', fontSize: 22 }}>My Book</h1>
@@ -724,6 +731,19 @@ export default function MyBookPage() {
             </button>
           </div>
         </>
+      )}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'fixed', left: '50%', bottom: 96, transform: 'translateX(-50%)', zIndex: 80,
+            background: '#111', color: '#fff', padding: '10px 16px', borderRadius: 999, fontSize: 14,
+            fontWeight: 600, boxShadow: '0 8px 24px rgba(0,0,0,0.25)', whiteSpace: 'nowrap',
+          }}
+        >
+          {toast.startsWith('복사하지') ? '⚠️' : '✅'} {toast}
+        </div>
       )}
     </main>
   )
