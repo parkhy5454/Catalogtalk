@@ -56,6 +56,15 @@ export default function LoginPage() {
     else setInfo('📧 인증 메일을 다시 보냈어요. 메일함을 확인해 주세요.')
   }
 
+  const handleGoogle = async () => {
+    setError('')
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
+    })
+    if (error) setError('구글 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.')
+  }
+
   const handleMagicLink = async () => {
     if (!email) {
       setError('이메일을 입력하세요')
@@ -127,6 +136,10 @@ export default function LoginPage() {
         <div style={{ textAlign: 'center', marginTop: 12, fontSize: 13 }}>
           <Link href="/forgot" style={{ color: 'inherit', textDecoration: 'underline' }}>비밀번호를 잊으셨나요?</Link>
         </div>
+
+        <button type="button" onClick={handleGoogle} disabled={loading} className="btn btn-block" style={{ marginTop: 8, background: '#fff', color: '#111', border: '1px solid #ddd' }}>
+          G 구글로 계속하기
+        </button>
 
         <button
           type="button"
