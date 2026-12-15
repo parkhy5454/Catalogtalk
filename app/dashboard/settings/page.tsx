@@ -172,10 +172,7 @@ export default function SettingsPage() {
             <span>💼 거래 기록</span>
             <span aria-hidden="true">›</span>
           </Link>
-          <Link className="menu-item" href="/dashboard/integrations">
-            <span>🔌 외부 연동</span>
-            <span aria-hidden="true">›</span>
-          </Link>
+          {/* 외부 연동 (웹훅): hidden for now. The page at /dashboard/integrations is kept. */}
           {isAdmin && (
             <Link className="menu-item" href="/dashboard/admin">
               <span>🛠 관리자 보드</span>
