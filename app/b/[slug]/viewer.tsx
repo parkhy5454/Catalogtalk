@@ -450,11 +450,9 @@ export default function Viewer({ flipbook, pages }: Props) {
               번역
             </button>
           )}
-          {flipbook.quote_form && (
-            <button type="button" className="btn btn-dark viewer-pill" onClick={() => setQuoteOpen(true)}>
-              견적 요청
-            </button>
-          )}
+          <button type="button" className="btn btn-dark viewer-pill" onClick={() => setQuoteOpen(true)}>
+            견적 요청
+          </button>
           {hasPages && (
             <button
               type="button"
