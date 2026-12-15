@@ -69,36 +69,42 @@ export default async function AdminPage() {
     const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     })
-    // listUsers is paginated (default 50 per page): walk every page.
-    for (let page = 1; page < 1000; page++) {
-      const { data, error: listErr } = await admin.auth.admin.listUsers({ page, perPage: 200 })
-      if (listErr) {
-        error = listErr.message
-        break
+    // Run the independent reads at the same time instead of one after another.
+    const listUsersAll = async () => {
+      // listUsers is paginated (default 50 per page): walk every page.
+      for (let page = 1; page < 1000; page++) {
+        const { data, error: listErr } = await admin.auth.admin.listUsers({ page, perPage: 200 })
+        if (listErr) {
+          error = listErr.message
+          break
+        }
+        users.push(...(data.users as AuthUser[]))
+        if (data.users.length < 200) break
       }
-      users.push(...(data.users as AuthUser[]))
-      if (data.users.length < 200) break
     }
+    const [, custRes, fbRes, reportRes] = await Promise.all([
+      listUsersAll(),
+      admin
+        .from('customers')
+        .select('user_id, name, phone, company_name, plan, bonus_flipbooks, referred_by, is_admin'),
+      admin.from('flipbooks').select('user_id'),
+      createServiceClient()
+        .from('chat_reports')
+        .select('id, reason, status, created_at, reporter_id, message_id, chat_messages(body, file_path, file_name, file_type, catalog_title, sender_id)')
+        .order('status', { ascending: true })
+        .order('created_at', { ascending: false })
+        .limit(100),
+    ])
 
-    const { data: rows, error: custErr } = await admin
-      .from('customers')
-      .select('user_id, name, phone, company_name, plan, bonus_flipbooks, referred_by, is_admin')
-    if (custErr) error = error ?? custErr.message
-    for (const r of (rows as CustomerRow[]) ?? []) customers.set(r.user_id, r)
+    if (custRes.error) error = error ?? custRes.error.message
+    for (const r of (custRes.data as CustomerRow[]) ?? []) customers.set(r.user_id, r)
 
-    const { data: fbRows } = await admin.from('flipbooks').select('user_id')
-    for (const r of (fbRows as { user_id: string }[]) ?? []) {
+    for (const r of (fbRes.data as { user_id: string }[]) ?? []) {
       flipbookCounts.set(r.user_id, (flipbookCounts.get(r.user_id) ?? 0) + 1)
     }
 
-    const { data: reportRows } = await createServiceClient()
-      .from('chat_reports')
-      .select('id, reason, status, created_at, reporter_id, message_id, chat_messages(body, file_path, file_name, file_type, catalog_title, sender_id)')
-      .order('status', { ascending: true })
-      .order('created_at', { ascending: false })
-      .limit(100)
     // Open reports first, then the rest in the order they arrived.
-    reports = ((reportRows as unknown as ReportRow[]) ?? []).sort(
+    reports = ((reportRes.data as unknown as ReportRow[]) ?? []).sort(
       (a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1)
     )
   }
