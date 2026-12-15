@@ -698,7 +698,7 @@ export default function MyBookPage() {
                   }
                 }}
               >
-                <span className="sheet-icon" aria-hidden="true">💛</span>카카오톡으로 보내기
+                <span className="sheet-icon" aria-hidden="true">💛</span>카카오톡
               </button>
             )}
             {canNativeShare && (
@@ -707,7 +707,7 @@ export default function MyBookPage() {
               </button>
             )}
             <a className="sheet-action" href={`sms:?body=${encodeURIComponent(`${shareText(shareTarget.title)}\n${origin}/b/${shareTarget.slug}?src=sms`)}`}>
-              <span className="sheet-icon" aria-hidden="true">💬</span>문자로 보내기
+              <span className="sheet-icon" aria-hidden="true">💬</span>문자
             </a>
             <button
               type="button"
@@ -717,7 +717,7 @@ export default function MyBookPage() {
                 setShareOpenId(null)
               }}
             >
-              <span className="sheet-icon" aria-hidden="true">✉️</span>이메일로 보내기
+              <span className="sheet-icon" aria-hidden="true">✉️</span>이메일
             </button>
             <button type="button" className="sheet-action sheet-cancel" onClick={() => setShareOpenId(null)}>
               닫기
