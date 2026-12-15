@@ -49,6 +49,9 @@ body {
   color: var(--ink);
   line-height: 1.5;
   overflow-x: hidden; /* never allow sideways page scroll */
+  /* clip does not make body a scroll container, so iOS home-screen (standalone) apps keep scrolling
+     and the sticky header keeps working. Older browsers fall back to hidden above. */
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
