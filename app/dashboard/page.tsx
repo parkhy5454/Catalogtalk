@@ -17,6 +17,7 @@ export default function DashboardPage() {
   const [views, setViews] = useState(0)
   const [plan, setPlan] = useState('free')
   const [bonus, setBonus] = useState(0)
+  const [profileIncomplete, setProfileIncomplete] = useState(false)
 
   useEffect(() => {
     ;(async () => {
@@ -24,8 +25,10 @@ export default function DashboardPage() {
       if (!user) return
       const [books, cust] = await Promise.all([
         supabase.from('flipbooks').select('views').eq('user_id', user.id),
-        supabase.from('customers').select('plan, bonus_flipbooks').eq('user_id', user.id).maybeSingle(),
+        supabase.from('customers').select('plan, bonus_flipbooks, name, company_name, phone').eq('user_id', user.id).maybeSingle(),
       ])
+      // Name, company and phone are used in chat, leads and admin: ask for them until filled.
+      setProfileIncomplete(!cust.data?.name?.trim() || !cust.data?.company_name?.trim() || !cust.data?.phone?.trim())
       setPlan(cust.data?.plan ?? 'free')
       setBonus(cust.data?.bonus_flipbooks ?? 0)
       const data = books.data
@@ -38,6 +41,15 @@ export default function DashboardPage() {
 
   return (
     <main className="container section">
+      {profileIncomplete && (
+        <Link
+          href="/dashboard/profile"
+          className="notice notice-info"
+          style={{ display: 'block', marginBottom: 12, textDecoration: 'none', color: 'inherit' }}
+        >
+          👋 이름, 회사명, 휴대폰 번호를 입력해 주세요 → 내 정보
+        </Link>
+      )}
       <section className="intro-card" aria-label="카탈로그톡 소개">
         <div className="intro-badge">CATALOGTALK</div>
         <h1 className="intro-title">PDF를 디지털 북으로<br />바꿔주는 <em>플립북</em></h1>
