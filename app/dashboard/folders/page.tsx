@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { copyText } from '@/lib/clipboard'
 import { KAKAO_JS_KEY, shareCatalogToKakao } from '@/lib/kakao'
+import EmailShareSheet from './email-share-sheet'
 import {
   convertExisting,
   migrateToPrivate,
@@ -68,6 +69,7 @@ export default function MyBookPage() {
   const [message, setMessage] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
   const [convertingId, setConvertingId] = useState<string | null>(null)
   const [shareOpenId, setShareOpenId] = useState<string | null>(null)
+  const [emailShareId, setEmailShareId] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [pull, setPull] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
@@ -666,6 +668,13 @@ export default function MyBookPage() {
         )}
       </section>
 
+      {emailShareId && flipbooks.find((f) => f.id === emailShareId) && (
+        <EmailShareSheet
+          flipbookId={emailShareId}
+          title={flipbooks.find((f) => f.id === emailShareId)?.title ?? ''}
+          onClose={() => setEmailShareId(null)}
+        />
+      )}
       {shareTarget && (
         <>
           <div className="sheet-backdrop" onClick={() => setShareOpenId(null)} aria-hidden="true" />
@@ -700,12 +709,16 @@ export default function MyBookPage() {
             <a className="sheet-action" href={`sms:?body=${encodeURIComponent(`${shareText(shareTarget.title)}\n${origin}/b/${shareTarget.slug}?src=sms`)}`}>
               <span className="sheet-icon" aria-hidden="true">💬</span>문자로 보내기
             </a>
-            <a
+            <button
+              type="button"
               className="sheet-action"
-              href={`mailto:?subject=${encodeURIComponent(`[카탈로그톡] ${shareTarget.title}`)}&body=${encodeURIComponent(`${shareText(shareTarget.title)}\n${origin}/b/${shareTarget.slug}?src=mail`)}`}
+              onClick={() => {
+                setEmailShareId(shareTarget.id)
+                setShareOpenId(null)
+              }}
             >
               <span className="sheet-icon" aria-hidden="true">✉️</span>이메일로 보내기
-            </a>
+            </button>
             <button
               type="button"
               className="sheet-action"
