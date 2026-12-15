@@ -168,10 +168,10 @@ export default async function AdminPage() {
         </div>
 
         <section style={{ marginTop: 32 }}>
-          <h2 className="panel-title" style={{ fontSize: 18 }}>신고 목록</h2>
+          <h2 className="panel-title" style={{ fontSize: 18 }}>대화 신고 목록</h2>
           <p className="muted" style={{ fontSize: 13 }}>처리 대기 {reports.filter((r) => r.status === 'open').length}건</p>
           {reports.length === 0 ? (
-            <div className="notice notice-info" style={{ marginTop: 12 }}>신고가 없어요.</div>
+            <div className="notice notice-info" style={{ marginTop: 12 }}>대화 신고가 없어요.</div>
           ) : (
             <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'grid', gap: 10 }}>
               {reports.map((r) => {
