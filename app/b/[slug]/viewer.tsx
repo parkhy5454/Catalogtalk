@@ -244,13 +244,13 @@ export default function Viewer({ flipbook, pages }: Props) {
     let book: PageFlip | null = null
 
     // page-flip removes its root element on destroy(), so every book gets a fresh node.
+    // Outer wrapper stays centred in the area (flex). page-flip rewrites the inner host's
+    // position to relative, so the centring must live on this wrapper, not on the host.
+    const wrap = document.createElement('div')
+    wrap.className = 'book-host'
     const host = document.createElement('div')
-    host.className = 'book-host'
-    // Narrow host = one-page layout. Centered horizontally inside the area.
     host.style.width = `${pageW}px`
-    host.style.left = '50%'
-    host.style.right = 'auto'
-    host.style.transform = 'translateX(-50%)'
+    wrap.appendChild(host)
     // Resting view: a plain image of the current page (sharp on iOS). The 3D page-turn layers
     // below it are shown only while a page is actually turning, then this image comes back.
     const still = document.createElement('img')
@@ -267,7 +267,7 @@ export default function Viewer({ flipbook, pages }: Props) {
     const hideStill = () => {
       still.style.display = 'none'
     }
-    area.appendChild(host)
+    area.appendChild(wrap)
 
     soundRef.current = readSoundPref()
     setSoundOn(soundRef.current)
@@ -318,7 +318,7 @@ export default function Viewer({ flipbook, pages }: Props) {
     return () => {
       disposed = true
       book?.destroy()
-      host.remove()
+      wrap.remove()
       bookRef.current = null
       setReady(false)
     }
