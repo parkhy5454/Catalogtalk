@@ -41,12 +41,10 @@ export default function PipelinePage() {
 
   return (
     <main className="container section">
-      <Link href="/dashboard" className="btn btn-ghost" style={{ marginBottom: 12 }}>← 대시보드</Link>
       <h1 className="panel-title">고객 파이프라인</h1>
       <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
         전체 {total}명 · 성사 {won}명. 이름을 누르면 고객 기록이 열려요.
       </p>
-      <Link href="/dashboard/address-book" className="btn btn-ghost" style={{ marginTop: 8 }}>📇 주소록 가져오기 →</Link>
       {error && <div className="notice notice-error" role="alert" style={{ marginTop: 10 }}>{error}</div>}
 
       {cards === null ? (
