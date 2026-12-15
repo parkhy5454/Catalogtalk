@@ -14,6 +14,7 @@ type Thread = {
   unread: number
   pinned: boolean
   is_group: boolean
+  partner_name: string | null
 }
 
 function when(iso: string | null) {
@@ -178,7 +179,10 @@ export default function ChatListPage() {
         ) : (
           <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0' }}>
             {mergeThreads(threads).map((t) => {
-              const name = t.alias || t.partner_company || (t.is_group ? '단체 대화' : '회원')
+              // Person first (their name), company as a subtitle. Groups show their title.
+              const person = t.alias || t.partner_name || t.partner_company || (t.is_group ? '단체 대화' : '회원')
+              const company = !t.is_group && t.partner_name && t.partner_company && t.partner_company !== t.partner_name ? t.partner_company : null
+              const name = person
               return (
                 <li key={t.thread_id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid #f1f1f1' }}>
                   <Link href={`/dashboard/chat/${t.thread_id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, textDecoration: 'none', color: 'inherit' }}>
@@ -187,7 +191,10 @@ export default function ChatListPage() {
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
-                        <strong className="truncate" style={{ fontSize: 15 }}>{name}</strong>
+                        <span className="truncate" style={{ minWidth: 0 }}>
+                          <strong style={{ fontSize: 15 }}>{name}</strong>
+                          {company && <span style={{ fontSize: 12, color: 'var(--muted)', marginLeft: 6 }}>{company}</span>}
+                        </span>
                         <span style={{ fontSize: 12, color: 'var(--muted)', flexShrink: 0 }}>{when(t.last_message_at)}</span>
                       </span>
                       <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
