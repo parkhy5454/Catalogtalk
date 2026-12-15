@@ -53,7 +53,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </Link>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <NotificationBell />
-          <Link href="/dashboard/referral" className="btn app-header-btn">🎁 친구 추천</Link>
           <button type="button" onClick={handleLogout} className="btn app-header-btn">
             로그아웃
           </button>
