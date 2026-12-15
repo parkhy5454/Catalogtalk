@@ -36,18 +36,28 @@ export default function PlanCard() {
   return (
     <div style={{ marginBottom: 16 }}>
       <section className="info-box" style={{ marginBottom: 16 }} aria-labelledby="plan-title">
-        <div className="info-label" id="plan-title">내 요금제</div>
-        <div className="info-value">{PLANS[plan].label}</div>
-        <div className="info-label" style={{ marginTop: 8 }}>카탈로그</div>
-        <div className="info-value">
-          {catalogCount} / {PLANS[plan].catalogs === null ? '무제한' : PLANS[plan].catalogs + bonusCatalogs}개
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 16px' }}>
+          <div>
+            <div className="info-label" id="plan-title">내 요금제</div>
+            <div className="info-value">{PLANS[plan].label}</div>
+          </div>
+          <div>
+            <div className="info-label">카탈로그</div>
+            <div className="info-value">
+              {catalogCount} / {PLANS[plan].catalogs === null ? '무제한' : PLANS[plan].catalogs + bonusCatalogs}개
+            </div>
+          </div>
+          <div>
+            <div className="info-label">저장 용량</div>
+            <div className="info-value">
+              {formatBytes(usedBytes)} / {formatBytes(PLANS[plan].storageBytes)}
+            </div>
+          </div>
+          <div>
+            <div className="info-label">카탈로그당 최대 쪽수</div>
+            <div className="info-value">{PLANS[plan].maxPages}쪽</div>
+          </div>
         </div>
-        <div className="info-label" style={{ marginTop: 8 }}>저장 용량</div>
-        <div className="info-value">
-          {formatBytes(usedBytes)} / {formatBytes(PLANS[plan].storageBytes)}
-        </div>
-        <div className="info-label" style={{ marginTop: 8 }}>카탈로그당 최대 쪽수</div>
-        <div className="info-value">{PLANS[plan].maxPages}쪽</div>
 
         <details style={{ marginTop: 12 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 600 }}>요금제 비교 (결제 준비 중, 안내용)</summary>
